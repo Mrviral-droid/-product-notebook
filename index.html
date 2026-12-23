@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>دفتر المنتجات</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#172033;background:#f3f5f8}
+*{box-sizing:border-box}body{margin:0}header{background:#111827;color:white;padding:22px 18px 20px}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:13px}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:white;border:1px solid #e5e9f0;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #1522380a}
+h2{font-size:17px;margin:0 0 13px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{border:0;border-radius:11px;padding:13px 12px;font:inherit;font-weight:650;cursor:pointer;background:#e8edf5;color:#172033}
+button.primary{background:#1d4ed8;color:white}button.dark{background:#111827;color:white}button.danger{background:#fee2e2;color:#991b1b}
+button:disabled{opacity:.5}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:#111827}
+input:focus{outline:2px solid #93c5fd;border-color:#2563eb}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{font-size:13px;color:#475569;margin-top:10px;min-height:20px}
+.result{display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:13px;margin-top:12px}
+.result strong{display:block;font-size:19px;margin-bottom:5px}
+.muted{color:#64748b;font-size:12px}.hidden{display:none!important}
+#video{width:100%;border-radius:12px;background:#0f172a;max-height:300px;object-fit:cover}
+.scanbox{display:none;margin-top:12px}.scanbox.active{display:block}
+.item{padding:12px 0;border-bottom:1px solid #edf0f4}.item:last-child{border:0}
+.itemtop{display:flex;justify-content:space-between;gap:10px}.itemname{font-weight:700}
+.itemmeta{font-size:12px;color:#64748b;margin-top:4px;overflow-wrap:anywhere}
+.item button{padding:7px 10px;font-size:12px}
+footer{text-align:center;color:#64748b;font-size:11px;padding:5px 15px 25px}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>دفتر المنتجات</h1><p>امسح الباركود مرة واحدة، واحفظ بيانات المنتج لتظهر تلقائياً في المرات القادمة.</p></header>
+<main>
+<section class="card">
+<h2>البحث عن منتج أو إضافته</h2>
+<div class="actions">
+<button class="primary" id="startScan">مسح بالكاميرا</button>
+<button id="pickImage">اختيار صورة باركود</button>
+</div>
+<div class="scanbox" id="scanbox">
+<video id="video" autoplay muted playsinline></video>
+<div class="actions" style="margin-top:8px"><button class="dark" id="stopScan">إيقاف الكاميرا</button></div>
+</div>
+<input class="hidden" id="imageFile" type="file" accept="image/*">
+<label for="barcode">رقم الباركود</label>
+<div class="actions" style="grid-template-columns:1fr auto">
+<input id="barcode" inputmode="numeric" placeholder="امسح الرمز أو أدخل رقمه">
+<button class="dark" id="lookup">بحث</button>
+</div>
+<div class="status" id="status" aria-live="polite">يمكنك استخدام الكاميرا أو إدخال الرقم يدوياً.</div>
+<div class="result" id="found"></div>
+</section>
+
+<section class="card" id="editorCard">
+<h2 id="formTitle">حفظ منتج جديد</h2>
+<form id="productForm">
+<label for="name">اسم المنتج</label><input id="name" required placeholder="مثال: زيت زيتون">
+<div class="grid">
+<div><label for="price">السعر</label><input id="price" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+<div><label for="quantity">عدد القطع / المحتوى</label><input id="quantity" type="number" min="0.001" step="any" required value="1" placeholder="مثال: 1 أو 1000"></div>
+</div>
+<label for="unit">وحدة المحتوى (اختياري)</label><input id="unit" placeholder="مثال: قطعة، غرام، مل، لتر">
+<div class="actions" style="margin-top:15px">
+<button class="primary" type="submit">حفظ المنتج</button>
+<button type="button" id="clearForm">مسح الحقول</button>
+</div>
+<p class="muted">السعر كما تدفعه للمنتج، والكمية هي عدد القطع أو مقدار المحتوى داخل العبوة.</p>
+</form>
+</section>
+
+<section class="card">
+<div class="itemtop" style="align-items:center"><h2 style="margin:0">المنتجات المحفوظة</h2><strong id="count">0</strong></div>
+<div id="list"><p class="muted">لا توجد منتجات محفوظة بعد.</p></div>
+</section>
+</main>
+<footer>البيانات محفوظة على هذا الجهاز فقط ولا تحتاج إلى إنترنت بعد تثبيت التطبيق.</footer>
+<script src="app.js"></script>
+</body>
+</html>
